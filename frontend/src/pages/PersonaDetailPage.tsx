@@ -671,16 +671,21 @@ export default function PersonaDetailPage() {
           </div>
         </div>
 
-        {/* Details Section - 2x2 Grid */}
-        {/* NOTE: No internal scrolling here; keep full profile visible + exportable */}
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {/* Top Left: Narrative, then background */}
-          <div>
-            {personaData.narrative && renderSection(
+        {personaData.narrative && (
+          <div className="mb-4">
+            {renderSection(
               'Narrative',
               <Quote className="h-3 w-3 text-stone-500" />,
               personaData.narrative
             )}
+          </div>
+        )}
+
+        {/* Details Section - 2x2 Grid */}
+        {/* NOTE: No internal scrolling here; keep full profile visible + exportable */}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {/* Top Left: Background */}
+          <div>
             {renderSection(
               'Background',
               <User className="h-3 w-3 text-stone-500" />,

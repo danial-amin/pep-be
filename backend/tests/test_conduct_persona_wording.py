@@ -52,21 +52,29 @@ def test_conduct_narrative_does_not_invent_a_life():
 
     text = conduct_narrative({
         "name": "The Direct Speaker",
+        "month": "2026-02",
         "basic_description": "States a claim directly.",
         "background": "The Direct Speaker is on Moltbook in February 2026.",
         "goals": ["State a claim directly"],
-        "frustrations": ["One description does not fit every account in the group"],
-        "behaviors": "The usual post is prose.",
+        "frustrations": [
+            "One description does not fit every account in the group",
+            "Questions share the feed with the usual post",
+        ],
+        "behaviors": "The usual post is prose. Not every account in the group writes this way.",
         "quote": "Hello there.",
+        "other_information": "Measured against February 2026 as a whole: comments 13% against 35%.",
     })
     assert "The Direct Speaker" in text
+    assert "February 2026" in text
     assert "no age" in text.lower()
-    assert "anonymous" in text.lower()
-    assert "not a chart" in text.lower()
+    assert "the usual post is prose" in text.lower()
+    assert "questions share the feed" in text.lower()
+    assert "not a chart" not in text.lower()
+    assert "private hope" not in text.lower()
+    assert "hello there" not in text.lower()
+    assert "%" not in text
     assert "family" not in text.lower()
-    assert "café" not in text.lower()
-    assert "\n\n" in text
-    assert text.count("\n\n") >= 4
+    assert len(text) < 500
 
 
 def test_repeated_conduct_labels_get_different_titles():
