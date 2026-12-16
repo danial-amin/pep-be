@@ -29,10 +29,10 @@ function NavLink({ to, icon: Icon, label }: { to: string; icon: React.ElementTyp
   return (
     <Link
       to={to}
-      className={`inline-flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-all duration-150 ${
+      className={`inline-flex items-center px-3 py-2 text-sm font-medium rounded-instrument pep-motion transition-colors duration-150 ${
         isActive
-          ? 'bg-stone-100 text-stone-900'
-          : 'text-stone-500 hover:text-stone-900 hover:bg-stone-50'
+          ? 'bg-subtle text-ink'
+          : 'text-ink-muted hover:text-ink hover:bg-subtle/80'
       }`}
     >
       <Icon className="mr-2 h-4 w-4" />
@@ -62,12 +62,23 @@ function AppShell() {
   const studySlug = user?.study_slug || getActiveStudySlug();
   const hideMainNav = isStudyParticipant || location.pathname.startsWith('/study/');
   const showStudyNav = isAuthenticated && !!studySlug && (isStudyParticipant || location.pathname.startsWith('/study/'));
+  const isLanding = location.pathname === '/' && !isAuthenticated;
 
   return (
-    <div className="min-h-screen bg-[#f8f7f4]">
+    <div className={`min-h-screen ${isLanding ? 'bg-field' : 'bg-base'}`}>
       {!isAuthScreen && (
-        <nav className="glass-strong sticky top-0 z-50 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav
+          className={`sticky top-0 z-50 ${
+            isLanding ? 'pep-nav-field glass-strong' : 'glass-strong bg-white'
+          }`}
+        >
+          <div
+            className={
+              isLanding
+                ? 'w-full px-[clamp(1.25rem,4vw,3.5rem)]'
+                : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'
+            }
+          >
             <div className="flex justify-between h-14">
               <div className="flex items-center gap-6">
                 <Link
@@ -80,14 +91,30 @@ function AppShell() {
                   }
                   className="flex-shrink-0 flex items-center gap-2.5 group"
                 >
-                  <div className="w-7 h-7 rounded-lg bg-stone-900 flex items-center justify-center group-hover:bg-stone-800 transition-colors">
-                    <span className="text-white text-xs font-bold tracking-tight">P</span>
+                  <div
+                    className={`w-7 h-7 rounded-instrument flex items-center justify-center pep-motion transition-colors ${
+                      isLanding
+                        ? 'bg-chalk text-field group-hover:bg-bloom'
+                        : 'bg-ink text-surface group-hover:bg-black'
+                    }`}
+                  >
+                    <span className="text-xs font-bold tracking-tight font-mono">P</span>
                   </div>
-                  <span className="text-sm font-semibold text-stone-900 group-hover:text-stone-800 transition-colors">PEP</span>
-                  <span className="text-stone-300 text-sm">|</span>
-                  <span className="text-sm text-stone-400 font-normal group-hover:text-stone-500 transition-colors">
-                    {isStudyParticipant ? 'User study' : 'Persona Generator'}
+                  <span
+                    className={`text-sm font-semibold pep-motion transition-colors ${
+                      isLanding ? 'text-chalk group-hover:text-white' : 'text-ink group-hover:text-black'
+                    }`}
+                  >
+                    PEP
                   </span>
+                  {!isLanding && (
+                    <>
+                      <span className="text-ink-muted/40 text-sm">|</span>
+                      <span className="text-sm text-ink-muted font-normal group-hover:text-ink-secondary pep-motion transition-colors">
+                        {isStudyParticipant ? 'User study' : 'Persona Generator'}
+                      </span>
+                    </>
+                  )}
                 </Link>
                 {showStudyNav && studySlug && (
                   <div className="flex items-center gap-1 overflow-x-auto">
@@ -113,13 +140,13 @@ function AppShell() {
               <div className="flex items-center gap-3">
                 {!loading && isAuthenticated && user && (
                   <>
-                    <span className="hidden sm:inline text-xs text-stone-500 truncate max-w-[160px]" title={user.email}>
+                    <span className="hidden sm:inline font-mono text-[0.78rem] text-ink-muted truncate max-w-[160px]" title={user.email}>
                       {user.participant_code || user.name}
                     </span>
                     <button
                       type="button"
                       onClick={logout}
-                      className="inline-flex items-center gap-1.5 text-xs text-stone-500 hover:text-stone-900 px-2 py-1.5 rounded-lg hover:bg-stone-50"
+                      className="inline-flex items-center gap-1.5 text-xs text-ink-muted hover:text-ink px-2 py-1.5 rounded-instrument hover:bg-subtle pep-motion transition-colors"
                     >
                       <LogOut className="h-3.5 w-3.5" />
                       {isStudyParticipant ? 'End' : 'Sign out'}
@@ -129,7 +156,11 @@ function AppShell() {
                 {!loading && !isAuthenticated && !isAuthScreen && (
                   <Link
                     to="/login"
-                    className="text-xs font-medium text-stone-600 hover:text-stone-900 px-3 py-1.5 rounded-lg hover:bg-stone-50"
+                    className={`text-sm font-medium px-3 py-1.5 rounded-instrument pep-motion transition-colors ${
+                      isLanding
+                        ? 'text-chalk hover:bg-white/10'
+                        : 'text-ink-secondary hover:text-ink hover:bg-subtle'
+                    }`}
                   >
                     Sign in
                   </Link>
@@ -140,7 +171,13 @@ function AppShell() {
         </nav>
       )}
 
-      <main className={`mx-auto py-8 sm:px-6 lg:px-8 ${isAuthScreen ? 'max-w-7xl' : 'max-w-7xl'}`}>
+      <main
+        className={
+          isLanding
+            ? 'w-full max-w-none p-0 m-0'
+            : 'mx-auto py-8 sm:px-6 lg:px-8 max-w-7xl'
+        }
+      >
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/invite/:token" element={<AcceptInvitePage />} />
