@@ -7,18 +7,31 @@ export default {
   theme: {
     extend: {
       colors: {
-        'pastel-pink': '#FFB6C1',
-        'pastel-blue': '#ADD8E6',
-        'pastel-purple': '#DDA0DD',
-        'pastel-green': '#90EE90',
-        'pastel-yellow': '#FFFFE0',
-        'pastel-orange': '#FFDAB9',
+        'accent': '#14201a',
+        'accent-hover': '#0a1210',
+        'accent-light': 'rgba(20, 32, 26, 0.07)',
+        'surface': '#eef2ed',
+        'base': '#e7ebe6',
+        'subtle': '#dce3dc',
+        'muted-border': 'rgba(20, 32, 26, 0.14)',
+        'ink': '#14201a',
+        'ink-secondary': '#3d4f45',
+        'ink-muted': '#5a6b61',
+        'sample': '#4a453c',
+        'signal': '#c8845a',
+        'field': '#0c1014',
+        'chalk': '#eceae4',
+        'bloom': '#c9c3b6',
+        'blue': '#c9c3b6',
       },
-      backdropBlur: {
-        xs: '2px',
+      fontFamily: {
+        sans: ['Schibsted Grotesk', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+      },
+      borderRadius: {
+        instrument: '2px',
       },
     },
   },
   plugins: [],
 }
-
