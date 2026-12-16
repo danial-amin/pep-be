@@ -4,28 +4,28 @@
 
 /* ============================================================
    PEP — Chorus Field
-   Own product theme: mineral-dark sculptural hero (Rasa-like first
-   viewport) + white/blue process diagram on the field. Not Gallery Stone.
+   Mineral instrument field: chalk structure on dark ground.
+   Active fills are bone/parchment — not cyan “AI blue”.
    ============================================================ */
 
 @layer base {
   :root {
-    /* Field (hero) — dark stay; chalk is cool white, pulse is blue */
+    /* Field — dark stay; chalk is cool paper-white */
     --pep-field: #0c1014;
     --pep-field-panel: #141a22;
-    --pep-chalk: #eef3f8;
-    --pep-chalk-mute: #9aabba;
-    /* Diagram accents — white structure + blue pulse */
-    --pep-blue: #7eb6d9;
-    --pep-blue-hot: #b7d9ef;
-    --pep-blue-ink: #2a6280; /* AA on mineral paper */
-    --pep-diagram-dim: rgba(238, 243, 248, 0.22);
+    --pep-chalk: #eceae4;
+    --pep-chalk-mute: #9a958c;
+    /* Accents — bone for live structure; ember for secondary heat */
+    --pep-blue: #c9c3b6; /* legacy token name → mineral bone */
+    --pep-blue-hot: #ebe6da;
+    --pep-blue-ink: #4a453c; /* AA on light paper */
+    --pep-diagram-dim: rgba(236, 234, 228, 0.2);
 
-    /* Body accents (persona highlights on paper) */
+    /* Body accents (persona highlights) */
     --pep-bloom: var(--pep-blue);
     --pep-bloom-ink: var(--pep-blue-ink);
     --pep-bloom-hot: var(--pep-blue-hot);
-    --pep-ember: #d4784a;
+    --pep-ember: #c8845a;
 
     /* Body (instrument paper) */
     --pep-bg: #e7ebe6;
@@ -117,6 +117,84 @@
     max-width: 100%;
     overflow-x: clip;
     background: var(--pep-field);
+    color: var(--pep-chalk);
+  }
+
+  /* Light landing (default): mineral paper, ink type — dark stays available via toggle */
+  .pep-landing[data-theme='light'] {
+    --pep-field: #e7ebe6;
+    --pep-field-panel: #eef2ed;
+    --pep-chalk: #14201a;
+    --pep-chalk-mute: #5a6b61;
+    --pep-blue: #4a453c;
+    --pep-blue-hot: #14201a;
+    --pep-field-rule: rgba(20, 32, 26, 0.14);
+  }
+
+  .pep-landing[data-theme='dark'] {
+    --pep-field: #0c1014;
+    --pep-field-panel: #141a22;
+    --pep-chalk: #eceae4;
+    --pep-chalk-mute: #9a958c;
+    --pep-blue: #c9c3b6;
+    --pep-blue-hot: #ebe6da;
+    --pep-field-rule: rgba(238, 243, 248, 0.14);
+  }
+
+  .pep-landing[data-theme='light'] .pep-btn-field-primary {
+    color: var(--pep-panel-strong);
+    background: var(--pep-ink);
+    border-color: var(--pep-ink);
+  }
+
+  .pep-landing[data-theme='light'] .pep-btn-field-primary:hover {
+    background: #0a1210;
+    border-color: #0a1210;
+    color: var(--pep-panel-strong);
+    opacity: 1;
+  }
+
+  .pep-landing[data-theme='light'] .pep-btn-field-secondary {
+    color: var(--pep-ink);
+    border-color: rgba(20, 32, 26, 0.22);
+  }
+
+  .pep-landing[data-theme='light'] .pep-btn-field-secondary:hover {
+    border-color: rgba(20, 32, 26, 0.4);
+    background: rgba(20, 32, 26, 0.05);
+  }
+
+  .pep-landing[data-theme='light'] .pep-flow-sticky::before {
+    background: radial-gradient(
+      48rem 34rem at 70% 50%,
+      rgba(20, 32, 26, 0.04),
+      transparent 70%
+    );
+  }
+
+  .pep-landing[data-theme='light'] .pep-flow-copy {
+    background: linear-gradient(
+      90deg,
+      rgba(231, 235, 230, 0.82) 0%,
+      rgba(231, 235, 230, 0.4) 72%,
+      rgba(231, 235, 230, 0) 100%
+    );
+  }
+
+  .pep-landing[data-theme='light'] .pep-flow-progress {
+    background: rgba(20, 32, 26, 0.12);
+  }
+
+  .pep-landing[data-theme='light'] .pep-flow-replay {
+    background: rgba(238, 242, 237, 0.9);
+    border-color: rgba(20, 32, 26, 0.18);
+    color: var(--pep-ink);
+  }
+
+  .pep-landing[data-theme='light'] .pep-nav-field.glass-strong,
+  html[data-pep-landing-theme='light'] .pep-nav-field.glass-strong {
+    background: rgba(238, 242, 237, 0.9);
+    border-bottom: 1px solid rgba(20, 32, 26, 0.1);
   }
 
   /* Brand / CTAs live inside the sticky scroll hero (left column) */
@@ -125,9 +203,9 @@
     font-family: var(--pep-font-mono);
     font-size: 0.78rem;
     font-weight: 500;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--pep-blue-hot);
+    color: var(--pep-chalk-mute);
   }
 
   .pep-hero-title {
@@ -171,9 +249,10 @@
   }
 
   .pep-btn-field-primary:hover {
-    background: var(--pep-blue-hot);
-    border-color: var(--pep-blue-hot);
+    background: var(--pep-chalk);
+    border-color: var(--pep-chalk);
     color: var(--pep-field);
+    opacity: 0.92;
   }
 
   .pep-btn-field-secondary {
@@ -192,8 +271,8 @@
   }
 
   .pep-btn-field-secondary:hover {
-    border-color: var(--pep-blue);
-    background: rgba(126, 182, 217, 0.1);
+    border-color: rgba(236, 234, 228, 0.55);
+    background: rgba(236, 234, 228, 0.06);
   }
 
   /* Scroll-driven protocol — copy left, expanding diagram right */
@@ -226,9 +305,9 @@
     position: absolute;
     inset: 0;
     background: radial-gradient(
-      56rem 40rem at 72% 48%,
-      rgba(126, 182, 217, 0.14),
-      transparent 68%
+      48rem 34rem at 70% 50%,
+      rgba(236, 234, 228, 0.05),
+      transparent 70%
     );
     pointer-events: none;
     z-index: 0;
@@ -276,13 +355,11 @@
     /* Grid stays visible; soft veil only so nodes behind don't fight the type */
     background: linear-gradient(
       90deg,
-      rgba(12, 16, 22, 0.55) 0%,
-      rgba(12, 16, 22, 0.28) 70%,
+      rgba(12, 16, 22, 0.5) 0%,
+      rgba(12, 16, 22, 0.22) 72%,
       rgba(12, 16, 22, 0) 100%
     );
-    text-shadow:
-      0 0 18px rgba(12, 16, 22, 0.9),
-      0 1px 2px rgba(12, 16, 22, 0.75);
+    text-shadow: none;
   }
 
   .pep-flow-copy .pep-btn-field-primary,
@@ -337,9 +414,9 @@
     margin: 0 0 0.45rem;
     font-family: var(--pep-font-mono);
     font-size: 0.72rem;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--pep-blue-hot);
+    color: var(--pep-chalk-mute);
   }
 
   .pep-flow-story-title {
@@ -392,7 +469,7 @@
     display: block;
     width: 100%;
     height: 100%;
-    background: var(--pep-blue);
+    background: var(--pep-chalk);
     transform-origin: left center;
     transform: scaleX(0);
   }
@@ -411,8 +488,8 @@
   }
 
   .pep-flow-replay:hover {
-    border-color: var(--pep-blue);
-    color: var(--pep-blue-hot);
+    border-color: rgba(236, 234, 228, 0.45);
+    color: var(--pep-chalk);
   }
 
   .sr-only {
@@ -479,7 +556,7 @@
   }
 
   .pep-body .pep-bloom-text {
-    color: var(--pep-blue-hot);
+    color: var(--pep-chalk);
   }
 
   @media (max-width: 980px) {
@@ -541,7 +618,7 @@
   }
 
   .pep-flow .pep-bloom-text {
-    color: var(--pep-blue-hot);
+    color: var(--pep-chalk);
   }
 
   .pep-motion {

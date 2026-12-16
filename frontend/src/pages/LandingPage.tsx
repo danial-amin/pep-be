@@ -11,6 +11,7 @@ import {
   Users,
 } from 'lucide-react';
 import PepScrollFlow from '../components/PepScrollFlow';
+import { useLandingTheme } from '../landingTheme';
 
 function HighlightPersonaWords({ text }: { text: string }) {
   const re = /\bpersonas?\b/gi;
@@ -89,10 +90,11 @@ function Step({
 
 export default function LandingPage() {
   const navigate = useNavigate();
+  const { theme } = useLandingTheme();
 
   return (
-    <div className="pep-landing">
-      <PepScrollFlow />
+    <div className="pep-landing" data-theme={theme}>
+      <PepScrollFlow appearance={theme} />
 
       <article className="pep-body">
         <div className="pep-body-inner">

@@ -1,7 +1,7 @@
 /**
  * PEP process architecture — true isometric protocol flow for the hero.
  * Named trunk towers + audit spurs, differently lit paths, one caption under.
- * Cool white structure, blue trunk pulse (not green).
+ * Chalk / bone structure on the field — no cyan “AI blue” pulse.
  */
 import { useEffect, useRef, useState, useCallback } from 'react';
 
@@ -166,6 +166,8 @@ type Props = {
   progress?: number;
   /** Narrative mode: no auto-advance; reveal driven by progress */
   narrative?: boolean;
+  /** Light paper or dark field palette for the canvas */
+  appearance?: 'light' | 'dark';
 };
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -177,25 +179,67 @@ const mixRgb = (a: number[], b: number[], t: number) => [
   lerp(a[2], b[2], t),
 ];
 
-const PAL = {
-  grid: 'rgba(200,220,240,0.11)',
-  rail: 'rgba(220,230,240,0.28)',
-  railHot: 'rgba(155,210,245,0.95)',
-  railAmber: 'rgba(240,180,100,0.78)',
-  railWarn: 'rgba(230,124,106,0.78)',
-  base: [70, 86, 104] as number[],
-  hot: [155, 210, 245] as number[],
-  chalk: [236, 242, 248] as number[],
-  amber: [232, 174, 94] as number[],
-  warn: [218, 106, 92] as number[],
-  muted: [58, 68, 82] as number[],
-  packet: '#d8eefc',
-  packetAmber: '#f4c278',
-  packetWarn: '#f08c7a',
-  packetGlow: 'rgba(155,210,245,0.32)',
-  label: 'rgba(240,246,252,0.96)',
-  sub: 'rgba(180,198,214,0.72)',
-  reticle: 'rgba(220,232,244,0.9)',
+type Palette = {
+  grid: string;
+  rail: string;
+  railHot: string;
+  railAmber: string;
+  railWarn: string;
+  base: number[];
+  hot: number[];
+  chalk: number[];
+  amber: number[];
+  warn: number[];
+  muted: number[];
+  packet: string;
+  packetAmber: string;
+  packetWarn: string;
+  packetGlow: string;
+  label: string;
+  sub: string;
+  reticle: string;
+};
+
+const PAL_DARK: Palette = {
+  grid: 'rgba(210,205,195,0.1)',
+  rail: 'rgba(220,215,205,0.26)',
+  railHot: 'rgba(236,234,228,0.92)',
+  railAmber: 'rgba(200,132,90,0.72)',
+  railWarn: 'rgba(196,110,96,0.72)',
+  base: [62, 64, 68],
+  hot: [232, 226, 214],
+  chalk: [236, 234, 228],
+  amber: [200, 132, 90],
+  warn: [196, 110, 96],
+  muted: [52, 54, 58],
+  packet: '#eceae4',
+  packetAmber: '#d4a078',
+  packetWarn: '#d09084',
+  packetGlow: 'rgba(236,234,228,0.14)',
+  label: 'rgba(236,234,228,0.96)',
+  sub: 'rgba(170,165,155,0.7)',
+  reticle: 'rgba(236,234,228,0.85)',
+};
+
+const PAL_LIGHT: Palette = {
+  grid: 'rgba(20,32,26,0.09)',
+  rail: 'rgba(20,32,26,0.18)',
+  railHot: 'rgba(20,32,26,0.78)',
+  railAmber: 'rgba(168,96,52,0.78)',
+  railWarn: 'rgba(170,84,72,0.78)',
+  base: [196, 192, 184],
+  hot: [28, 36, 30],
+  chalk: [20, 32, 26],
+  amber: [168, 96, 52],
+  warn: [170, 84, 72],
+  muted: [168, 164, 156],
+  packet: '#14201a',
+  packetAmber: '#a86034',
+  packetWarn: '#aa5448',
+  packetGlow: 'rgba(20,32,26,0.08)',
+  label: 'rgba(20,32,26,0.92)',
+  sub: 'rgba(90,107,97,0.78)',
+  reticle: 'rgba(20,32,26,0.7)',
 };
 
 type Route = {
@@ -234,6 +278,7 @@ export default function PepProcessDiagram({
   showCaption = true,
   progress,
   narrative = false,
+  appearance = 'light',
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stageElRef = useRef<HTMLDivElement>(null);
@@ -307,6 +352,7 @@ export default function PepProcessDiagram({
     if (!canvas || !stageEl) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    const PAL = appearance === 'dark' ? PAL_DARK : PAL_LIGHT;
 
     const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -469,7 +515,9 @@ export default function PepProcessDiagram({
 
       if (wire) {
         // Inactive: gridline prism only — no fill
-        ctx.strokeStyle = `rgba(190,210,230,${Math.max(0.22, strokeAlpha)})`;
+        ctx.strokeStyle = appearance === 'dark'
+          ? `rgba(200,195,185,${Math.max(0.22, strokeAlpha)})`
+          : `rgba(20,32,26,${Math.max(0.18, strokeAlpha * 0.85)})`;
         ctx.lineWidth = 1;
         // top diamond
         ctx.beginPath();
@@ -697,7 +745,7 @@ export default function PepProcessDiagram({
         ctx.globalAlpha = pending ? 0.45 : 1;
         if (r.dashed || pending) ctx.setLineDash([4, 5]);
         if (pending) {
-          ctx.strokeStyle = 'rgba(190,210,230,0.28)';
+          ctx.strokeStyle = appearance === 'dark' ? 'rgba(200,195,185,0.28)' : 'rgba(20,32,26,0.2)';
           ctx.lineWidth = 1;
         } else if (r.tone === 'warn') {
           ctx.strokeStyle = isSpurHot ? PAL.railWarn : 'rgba(230,124,106,0.32)';
@@ -810,11 +858,11 @@ export default function PepProcessDiagram({
         ctx.lineTo(p.x - rx * 1.2, p.y);
         ctx.closePath();
         if (wire) {
-          ctx.strokeStyle = 'rgba(190,210,230,0.28)';
+          ctx.strokeStyle = appearance === 'dark' ? 'rgba(200,195,185,0.28)' : 'rgba(20,32,26,0.2)';
           ctx.lineWidth = 1;
           ctx.stroke();
         } else {
-          ctx.fillStyle = 'rgba(200,220,240,0.06)';
+          ctx.fillStyle = appearance === 'dark' ? 'rgba(210,205,195,0.06)' : 'rgba(20,32,26,0.04)';
           ctx.fill();
         }
 
@@ -841,7 +889,9 @@ export default function PepProcessDiagram({
         ctx.textAlign = 'center';
         ctx.font = `600 ${isCompact ? 9 : 10}px "JetBrains Mono", ui-monospace, monospace`;
         ctx.fillStyle = wire
-          ? 'rgba(190,210,230,0.45)'
+          ? appearance === 'dark'
+            ? 'rgba(200,195,185,0.45)'
+            : 'rgba(90,107,97,0.55)'
           : isSelected || isLinked || isHover
             ? PAL.label
             : PAL.sub;
@@ -878,11 +928,11 @@ export default function PepProcessDiagram({
         ctx.lineTo(p.x - rx * 1.3, p.y);
         ctx.closePath();
         if (wire) {
-          ctx.strokeStyle = 'rgba(190,210,230,0.3)';
+          ctx.strokeStyle = appearance === 'dark' ? 'rgba(200,195,185,0.3)' : 'rgba(20,32,26,0.22)';
           ctx.lineWidth = 1;
           ctx.stroke();
         } else {
-          ctx.fillStyle = 'rgba(200,220,240,0.07)';
+          ctx.fillStyle = appearance === 'dark' ? 'rgba(210,205,195,0.07)' : 'rgba(20,32,26,0.04)';
           ctx.fill();
         }
 
@@ -1096,7 +1146,7 @@ export default function PepProcessDiagram({
             ctx.restore();
           } else {
             ctx.save();
-            ctx.strokeStyle = 'rgba(190,210,230,0.4)';
+            ctx.strokeStyle = appearance === 'dark' ? 'rgba(200,195,185,0.4)' : 'rgba(20,32,26,0.35)';
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(p.x, beaconY - 8);
@@ -1116,14 +1166,20 @@ export default function PepProcessDiagram({
         ctx.textAlign = 'center';
         ctx.font = `600 ${isCompact ? 10 : 12}px "JetBrains Mono", ui-monospace, monospace`;
         ctx.fillStyle = wire
-          ? 'rgba(190,210,230,0.48)'
+          ? appearance === 'dark'
+            ? 'rgba(200,195,185,0.48)'
+            : 'rgba(90,107,97,0.55)'
           : isOn || isRelated || isHover
             ? PAL.label
             : PAL.sub;
         ctx.fillText(`${st.code} ${st.short}`, p.x, topY - 10);
         if (!isCompact) {
           ctx.font = '400 9.5px "JetBrains Mono", ui-monospace, monospace';
-          ctx.fillStyle = wire ? 'rgba(190,210,230,0.32)' : PAL.sub;
+          ctx.fillStyle = wire
+            ? appearance === 'dark'
+              ? 'rgba(200,195,185,0.32)'
+              : 'rgba(90,107,97,0.42)'
+            : PAL.sub;
           ctx.fillText(st.tag, p.x, p.y + ry + 18);
         }
         ctx.restore();
@@ -1209,7 +1265,7 @@ export default function PepProcessDiagram({
       window.removeEventListener('resize', onResize);
     };
     // progress is read via progressRef inside applyCam — do not re-init the canvas on scroll
-  }, [activeStage, onStageChange, setStage, setSpur, narrative]);
+  }, [activeStage, onStageChange, setStage, setSpur, narrative, appearance]);
 
   return (
     <div ref={stageElRef} className={`pep-pipeline-stage ${className}`.trim()}>

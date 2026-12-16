@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import PepProcessDiagram, { PEP_STAGES } from './PepProcessDiagram';
+import type { LandingTheme } from '../landingTheme';
 
 const CHAPTERS = [
   {
@@ -40,7 +41,7 @@ const CHAPTERS = [
   },
 ];
 
-export default function PepScrollFlow() {
+export default function PepScrollFlow({ appearance = 'light' }: { appearance?: LandingTheme }) {
   const navigate = useNavigate();
   const trackRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
@@ -98,6 +99,7 @@ export default function PepScrollFlow() {
               progress={progress}
               showCaption={false}
               narrative
+              appearance={appearance}
             />
           </div>
 
@@ -131,7 +133,7 @@ export default function PepScrollFlow() {
 
               <div className="pep-flow-story" aria-live="polite">
                 <p className="pep-flow-story-kicker">
-                  {chapter.code}/{String(CHAPTERS.length).padStart(2, '0')} · {chapter.name}
+                  {chapter.code} of {String(CHAPTERS.length).padStart(2, '0')} — {chapter.name}
                 </p>
                 <h2 className="pep-flow-story-title">{chapter.title}</h2>
                 <p className="pep-flow-story-body">{chapter.body}</p>

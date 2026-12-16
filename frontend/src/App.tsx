@@ -22,6 +22,7 @@ import LandingPage from './pages/LandingPage';
 import ProtectedRoute from './components/ProtectedRoute';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { getActiveStudySlug, studyPath } from './hooks/useStudyTracker';
+import { LandingThemeProvider, useLandingTheme } from './landingTheme';
 
 function NavLink({ to, icon: Icon, label }: { to: string; icon: React.ElementType; label: string }) {
   const location = useLocation();
@@ -54,6 +55,7 @@ function StudyParticipantGate({ children }: { children: React.ReactNode }) {
 function AppShell() {
   const location = useLocation();
   const { user, logout, isAuthenticated, loading } = useAuth();
+  const { theme: landingTheme, toggleTheme } = useLandingTheme();
   const isAuthScreen =
     location.pathname.startsWith('/login') ||
     location.pathname.startsWith('/invite') ||
@@ -63,13 +65,14 @@ function AppShell() {
   const hideMainNav = isStudyParticipant || location.pathname.startsWith('/study/');
   const showStudyNav = isAuthenticated && !!studySlug && (isStudyParticipant || location.pathname.startsWith('/study/'));
   const isLanding = location.pathname === '/' && !isAuthenticated;
+  const landingDark = isLanding && landingTheme === 'dark';
 
   return (
-    <div className={`min-h-screen ${isLanding ? 'bg-field' : 'bg-base'}`}>
+    <div className={`min-h-screen ${landingDark ? 'bg-field' : 'bg-base'}`}>
       {!isAuthScreen && (
         <nav
           className={`sticky top-0 z-50 ${
-            isLanding ? 'pep-nav-field glass-strong' : 'glass-strong bg-white'
+            landingDark ? 'pep-nav-field glass-strong' : 'glass-strong bg-white'
           }`}
         >
           <div
@@ -93,7 +96,7 @@ function AppShell() {
                 >
                   <div
                     className={`w-7 h-7 rounded-instrument flex items-center justify-center pep-motion transition-colors ${
-                      isLanding
+                      landingDark
                         ? 'bg-chalk text-field group-hover:bg-bloom'
                         : 'bg-ink text-surface group-hover:bg-black'
                     }`}
@@ -102,7 +105,7 @@ function AppShell() {
                   </div>
                   <span
                     className={`text-sm font-semibold pep-motion transition-colors ${
-                      isLanding ? 'text-chalk group-hover:text-white' : 'text-ink group-hover:text-black'
+                      landingDark ? 'text-chalk group-hover:text-white' : 'text-ink group-hover:text-black'
                     }`}
                   >
                     PEP
@@ -138,6 +141,20 @@ function AppShell() {
                 )}
               </div>
               <div className="flex items-center gap-3">
+                {isLanding && (
+                  <button
+                    type="button"
+                    onClick={toggleTheme}
+                    className={`text-sm font-medium px-3 py-1.5 rounded-instrument pep-motion transition-colors ${
+                      landingDark
+                        ? 'text-chalk/80 hover:bg-white/10 hover:text-chalk'
+                        : 'text-ink-secondary hover:text-ink hover:bg-subtle'
+                    }`}
+                    aria-label={landingDark ? 'Switch to light appearance' : 'Switch to dark appearance'}
+                  >
+                    {landingDark ? 'Light' : 'Dark'}
+                  </button>
+                )}
                 {!loading && isAuthenticated && user && (
                   <>
                     <span className="hidden sm:inline font-mono text-[0.78rem] text-ink-muted truncate max-w-[160px]" title={user.email}>
@@ -157,7 +174,7 @@ function AppShell() {
                   <Link
                     to="/login"
                     className={`text-sm font-medium px-3 py-1.5 rounded-instrument pep-motion transition-colors ${
-                      isLanding
+                      landingDark
                         ? 'text-chalk hover:bg-white/10'
                         : 'text-ink-secondary hover:text-ink hover:bg-subtle'
                     }`}
@@ -231,9 +248,11 @@ function AppShell() {
 function App() {
   return (
     <AuthProvider>
-      <Router>
-        <AppShell />
-      </Router>
+      <LandingThemeProvider>
+        <Router>
+          <AppShell />
+        </Router>
+      </LandingThemeProvider>
     </AuthProvider>
   );
 }
