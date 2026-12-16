@@ -287,7 +287,13 @@ export default function PepProcessDiagram({
   );
 
   useEffect(() => {
-    if (activeStage === undefined || spurRef.current) return;
+    if (activeStage === undefined) return;
+    // Drop spur selection when scroll/parent moves to a different trunk stage
+    setSpurId((prev) => {
+      if (!prev) return prev;
+      const sp = SPURS.find((s) => s.id === prev);
+      return sp && sp.stage !== activeStage ? '' : prev;
+    });
     const st = PEP_STAGES[activeStage];
     if (st) {
       setCaption(st.caption);
@@ -418,7 +424,7 @@ export default function PepProcessDiagram({
     /** Apply scroll progress: start zoomed on Evidence, expand to full protocol */
     const applyCam = () => {
       const base = baseCamRef.current;
-      const u = narrative || progress !== undefined ? easeInOut(progressRef.current) : 1;
+      const u = narrative ? easeInOut(progressRef.current) : 1;
       cam = {
         cx: lerp(base.closeCx, base.cx, u),
         cy: lerp(base.closeCy, base.cy, u),
@@ -435,7 +441,7 @@ export default function PepProcessDiagram({
 
     /** Narrative shows the full topology; fill state is wire vs solid, not hide. */
     const isWire = (i: number) => {
-      if (!narrative && progress === undefined) return false;
+      if (!narrative) return false;
       return i > stageRef.current;
     };
 
@@ -1202,7 +1208,8 @@ export default function PepProcessDiagram({
       canvas.removeEventListener('click', onClick);
       window.removeEventListener('resize', onResize);
     };
-  }, [activeStage, onStageChange, setStage, setSpur, narrative, progress]);
+    // progress is read via progressRef inside applyCam — do not re-init the canvas on scroll
+  }, [activeStage, onStageChange, setStage, setSpur, narrative]);
 
   return (
     <div ref={stageElRef} className={`pep-pipeline-stage ${className}`.trim()}>
